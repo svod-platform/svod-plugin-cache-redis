@@ -74,7 +74,7 @@ impl svod_kernel::plugin::Plugin for CacheRedisPlugin {
         svod_kernel::plugin::PluginManifest {
             id: "cache-redis",
             version: env!("CARGO_PKG_VERSION"),
-            kernel: ">=0.1.2, <0.2",
+            kernel: ">=0.2, <0.3",
             name: "Кэш (Redis)",
             deps: &[],
             default_enabled: true,
