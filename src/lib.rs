@@ -74,7 +74,7 @@ impl svod_kernel::plugin::Plugin for CacheRedisPlugin {
         svod_kernel::plugin::PluginManifest {
             id: "cache-redis",
             version: env!("CARGO_PKG_VERSION"),
-            kernel: ">=0.1.2, <0.2",
+            kernel: "0.3",
             name: "Кэш (Redis)",
             deps: &[],
             default_enabled: true,
@@ -94,7 +94,6 @@ impl svod_kernel::plugin::Plugin for CacheRedisPlugin {
 
     async fn provide_ports(
         &self,
-        _storage: &svod_kernel::storage::Storage,
         platform: &mut svod_kernel::platform::Platform,
     ) -> anyhow::Result<()> {
         let Some(url) = svod_kernel::config::str_var(REDIS_URL) else {
