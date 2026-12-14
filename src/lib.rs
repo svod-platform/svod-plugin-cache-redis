@@ -80,10 +80,11 @@ pub struct CacheRedisPlugin {
     readiness: bool,
 }
 
-#[allow(non_upper_case_globals)]
-pub const CacheRedisPlugin: CacheRedisPlugin = CacheRedisPlugin { readiness: false };
-
 impl CacheRedisPlugin {
+    pub const fn optional() -> Self {
+        Self { readiness: false }
+    }
+
     /// Только для продуктов, которые не должны принимать запросы без Redis.
     pub const fn required() -> Self {
         Self { readiness: true }
