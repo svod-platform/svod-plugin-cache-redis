@@ -151,7 +151,7 @@ mod tests {
     /// Префикс обязателен: без него «почистить кэш» задело бы чужие ключи в той
     /// же базе Redis — там же живёт шина событий.
     #[test]
-    fn ключи_живут_под_своим_префиксом() {
+    fn cache_keys_use_a_dedicated_prefix() {
         assert_eq!(RedisCache::key("overview"), "cache:overview");
     }
 }
