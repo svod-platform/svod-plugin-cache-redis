@@ -66,7 +66,29 @@ impl Cache for RedisCache {
     }
 }
 
-pub struct CacheRedisPlugin;
+#[async_trait]
+impl svod_kernel::platform::ReadinessProbe for RedisCache {
+    async fn is_ready(&self) -> bool {
+        redis::cmd("PING")
+            .query_async::<String>(&mut self.conn.clone())
+            .await
+            .is_ok_and(|reply| reply == "PONG")
+    }
+}
+
+pub struct CacheRedisPlugin {
+    readiness: bool,
+}
+
+#[allow(non_upper_case_globals)]
+pub const CacheRedisPlugin: CacheRedisPlugin = CacheRedisPlugin { readiness: false };
+
+impl CacheRedisPlugin {
+    /// Только для продуктов, которые не должны принимать запросы без Redis.
+    pub const fn required() -> Self {
+        Self { readiness: true }
+    }
+}
 
 #[async_trait]
 impl svod_kernel::plugin::Plugin for CacheRedisPlugin {
@@ -97,6 +119,7 @@ impl svod_kernel::plugin::Plugin for CacheRedisPlugin {
         platform: &mut svod_kernel::platform::Platform,
     ) -> anyhow::Result<()> {
         let Some(url) = svod_kernel::config::str_var(REDIS_URL) else {
+            anyhow::ensure!(!self.readiness, "REDIS_URL is required");
             return Ok(());
         };
         // Недоступный redis на старте — не повод не подняться: кэш
@@ -104,11 +127,17 @@ impl svod_kernel::plugin::Plugin for CacheRedisPlugin {
         match redis::Client::open(url.as_str()) {
             Ok(client) => match client.get_multiplexed_async_connection().await {
                 Ok(conn) => {
-                    platform.provide::<dyn Cache>(std::sync::Arc::new(RedisCache { conn }));
+                    let cache = std::sync::Arc::new(RedisCache { conn });
+                    if self.readiness {
+                        platform.add_readiness_probe(cache.clone());
+                    }
+                    platform.provide::<dyn Cache>(cache);
                     tracing::info!("кэш: redis подключён");
                 }
+                Err(e) if self.readiness => return Err(e.into()),
                 Err(e) => tracing::warn!("кэш: redis недоступен, работаем без кэша: {e}"),
             },
+            Err(e) if self.readiness => return Err(e.into()),
             Err(e) => tracing::warn!("кэш: неверный REDIS_URL, работаем без кэша: {e}"),
         }
         Ok(())
