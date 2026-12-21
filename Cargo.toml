@@ -1,11 +1,11 @@
 [package]
 name = "svod-plugin-cache-redis"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 description = "Кэш на Redis: реализация порта Cache. Включается наличием REDIS_URL."
 
 [dependencies]
-svod-kernel = { version = "0.3", registry = "hse-t1-fkn" }
+svod-kernel = { version = "0.4", registry = "hse-t1-fkn" }
 async-trait = "0.1"
 anyhow = "1"
 axum = "0.8"
