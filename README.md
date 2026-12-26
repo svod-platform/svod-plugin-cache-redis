@@ -1,5 +1,5 @@
 # svod-plugin-cache-redis
 
-`CacheRedisPlugin::required()` останавливает запуск без рабочего `REDIS_URL` и добавляет проверку готовности. `CacheRedisPlugin::optional()` позволяет работать без кэша. Выберите один вариант при регистрации модулей продукта.
+`CacheRedisPlugin::required()` stops startup if `REDIS_URL` is not working and adds a readiness check. `CacheRedisPlugin::optional()` allows operation without a cache. Choose one option when registering the application modules.
 
-Разместите `svod-kernel` версии 0.4 рядом с этим репозиторием.
+Place `svod-kernel` version 0.4 alongside this repository.
