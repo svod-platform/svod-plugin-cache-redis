@@ -31,14 +31,14 @@ struct Socket {
 }
 
 pub(super) enum Source {
-    Direct(Client),
+    Direct(Box<Client>),
     Sentinel(Vec<SentinelClient>),
 }
 
 impl Source {
     pub(super) async fn primary(&mut self) -> RedisResult<Client> {
         match self {
-            Self::Direct(client) => Ok(client.clone()),
+            Self::Direct(client) => Ok((**client).clone()),
             Self::Sentinel(sentinels) => {
                 let mut last = unavailable();
                 let budget = DISCOVERY_BUDGET / sentinels.len() as u32;
@@ -57,7 +57,7 @@ impl Source {
     }
 
     pub(super) fn direct(url: &str) -> RedisResult<Self> {
-        Ok(Self::Direct(Client::open(url)?))
+        Ok(Self::Direct(Box::new(Client::open(url)?)))
     }
 
     pub(super) fn sentinel(urls: &str, master: &str, data: Option<&str>) -> anyhow::Result<Self> {
